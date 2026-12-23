@@ -1,0 +1,10 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "Turn-based chase on a generated city. DSA semester project.",
+	"Modules": [
+		{ "Name": "CopsCore", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "CopsAndRobbers", "Type": "Runtime", "LoadingPhase": "Default" }
+	]
+}

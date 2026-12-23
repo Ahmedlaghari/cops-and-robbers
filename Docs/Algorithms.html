@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cops and Robbers algorithms</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101613);--ink:light-dark(#14201a,#e6ece8);--soft:light-dark(#55625b,#a3b0a9);--line:light-dark(#d5dcd8,#2d3833);--tint:light-dark(#f1f5f2,#18211d);--sign:light-dark(#00634a,#00503c);--link:light-dark(#00634a,#6fd3ae);--exit:#ffcf33;
+--pink:#ff5c94;--blue:#55a9ff;--green:#3ddc84;--red:#ff5a4a;--map:#1b2320;--road:#56625c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,54px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,42px);font-weight:800}
+h3{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+h4{font-size:18px;margin:26px 0 4px}
+p{margin:0 0 14px;max-width:68ch}ul,ol{margin:0 0 14px;padding-left:22px;max-width:66ch}li{margin-bottom:6px}
+a{color:var(--link)}
+.sign{background:var(--sign);color:#fff}
+.sign a{color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top p{font-size:19px;margin-top:18px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.links a{border:2px solid #fff;border-radius:10px;padding:9px 16px;font-weight:600;text-decoration:none;min-height:44px}
+.links a:hover{background:#fff;color:#00503c}
+.part{border-top:6px solid var(--exit)}
+.part p{font-size:19px;margin:14px 0 0}
+.algo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding-block:clamp(36px,4vw,60px);border-bottom:1px solid var(--line)}
+.algo:last-child{border:0}
+.algo.wide{display:block}
+.side{position:sticky;top:16px;align-self:start}
+.what{font-size:19px;margin-top:10px}
+code,pre{font-family:"Overpass Mono",Consolas,monospace;font-size:14px}
+code{overflow-wrap:anywhere}
+pre{background:var(--tint);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5;margin:8px 0 14px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+.demo{margin:0;background:var(--map);color:#eef3f0;border-radius:16px;overflow:hidden}
+.demo svg{display:block;width:100%;height:auto}
+.demo svg.city{max-height:62vh}
+.cap{padding:14px 18px 0;margin:0;font-size:16px;line-height:1.45;min-height:5.2em;max-width:none}
+.more{padding:8px 18px 0;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px}
+.ctl input[type=range]{flex:1 1 120px;accent-color:var(--exit);height:44px;margin:0}
+.ctl output{font-size:14px;color:#b9c5bf;min-width:5.5em;text-align:right}
+button,.num{font:600 16px Overpass,"Segoe UI",sans-serif;min-height:44px;border-radius:10px;border:0;padding:6px 16px;background:#36433d;color:#fff;cursor:pointer}
+button:hover{background:#46564e}button.go{background:var(--exit);color:#1c1a08}button.go:hover{background:#ffdd66}
+button:disabled{opacity:.4;cursor:default}
+.num{width:8em;cursor:text;background:#0f1513;border:1px solid #56625c}
+:focus-visible{outline:3px solid var(--exit);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:#2b3732;border-radius:7px;padding:3px 9px;white-space:nowrap}
+.chips span:first-child{background:var(--exit);color:#1c1a08;font-weight:600}
+.cost{color:#eef3f0;font-size:15px;width:auto;margin:auto}
+.cost th,.cost td{border:0;text-align:center;padding:6px 8px;color:#b9c5bf}
+.cost td{border-radius:8px;min-width:58px;vertical-align:middle}
+.cost .v{font-size:19px;font-weight:600;color:#eef3f0;display:block;line-height:1.2}
+.cost small{font-size:13px}
+.cost .free{box-shadow:inset 0 0 0 2px var(--green)}
+.cost .hit{background:#1769c4}.cost .hit small,.cost .hit .v{color:#fff}
+.cost .bad{background:#a52a20}.cost .bad .v{color:#fff}
+.note{background:var(--tint);border-radius:12px;padding:14px 18px;margin:18px 0}
+.note p:last-child{margin:0}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;max-width:820px}
+.bars b{grid-row:span 2}
+.bars div{display:flex;align-items:center;gap:8px;font-size:15px}
+.bars i{display:block;height:22px;border-radius:0 5px 5px 0;min-width:3px}
+.bars hr{grid-column:1/-1;width:100%;border:0;margin:3px 0}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{font-weight:600;cursor:pointer;font-size:18px}details p{margin-top:10px}
+.flowrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px;margin:20px 0 0;padding:0;list-style:none;max-width:none}
+.flowrow .h{display:block;font-size:19px;font-weight:800}
+.cells{display:flex;flex-wrap:wrap;gap:5px}
+.cells span{min-width:44px;height:44px;padding:0 8px;border-radius:8px;background:#2b3732;display:grid;place-items:center;font-weight:600}
+.cells .e{background:none;box-shadow:inset 0 0 0 2px #44524b;color:#7c8a83}
+.cells .y{background:var(--exit);color:#1c1a08}.cells .b{background:#1769c4}
+.pad{padding:18px 18px 0}
+.rows{display:grid;gap:5px;padding:16px 18px 0}
+.rows>div{display:flex;gap:8px;align-items:center;min-height:32px}
+.rows em{font-style:normal;color:#a3b0a9;width:2em;font-size:14px}
+.rows span{background:#2b3732;border-radius:7px;padding:3px 10px;font-weight:600}.rows .y{background:var(--exit);color:#1c1a08}
+@media(max-width:900px){.top,.algo{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l) ": ";color:var(--soft)}.cost td{min-width:40px;padding:5px 3px}.cost .v{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band sign"><div class="in top">
+<div>
+<h1>How the cops catch the robber</h1>
+<p>Every algorithm in our Cops and Robbers project: what it is, what it does in the game, why it is right and what it costs.</p>
+<p>The demos run a JavaScript copy of our C++ code on one small city. Step through a whole police turn here, then read how each part works.</p>
+<nav class="links" aria-label="Parts"><a href="#table">All in one table</a><a href="#city">Making the city</a><a href="#police">The police turn</a><a href="#play">Playing the police</a><a href="#data">Data structures</a><a href="#proof">Does it work?</a><a href="#ask">Questions to expect</a></nav>
+</div>
+<figure class="demo" id="d-turn"></figure>
+</div></header>
+
+<main>
+<section class="band" id="table"><div class="in">
+<h2>All in one table</h2>
+<p style="margin-top:14px">V is the number of junctions and E the number of roads. A normal city has about 190 junctions and 320 roads. Big-O says how the work grows: O(V) means twice the junctions is twice the work, and O(V²) means four times the work.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Algorithm</th><th>What it does in the game</th><th>Kind of algorithm</th><th>Cost</th><th>File</th></tr></thead>
+<tbody>
+<tr><td><a href="#random">SplitMix64</a></td><td>Random numbers that repeat for the same city number</td><td>Bit mixing</td><td>O(1) each</td><td><code>SeededRandom.h</code></td></tr>
+<tr><td><a href="#poisson">Poisson disk sampling</a></td><td>Places the junctions, never too close together</td><td>Random tries</td><td>O(V) average</td><td><code>PoissonDisk.cpp</code></td></tr>
+<tr><td><a href="#delaunay">Delaunay triangulation</a></td><td>Proposes roads that never cross</td><td>Adds one point at a time</td><td>O(V²)</td><td><code>Delaunay.cpp</code></td></tr>
+<tr><td><a href="#kruskal">Kruskal</a> with union-find</td><td>Picks the shortest roads that connect everything</td><td>Greedy</td><td>O(E log E)</td><td><code>SpanningTree.cpp</code></td></tr>
+<tr><td><a href="#hull">Convex hull</a></td><td>Finds the rim of the city, where the exits go</td><td>Sort, then a stack</td><td>O(V log V)</td><td><code>ConvexHull.cpp</code></td></tr>
+<tr><td><a href="#dijkstra">Dijkstra</a></td><td>Fastest times for you and for the cops</td><td>Greedy, with a heap</td><td>O(E log V)</td><td><code>Dijkstra.cpp</code></td></tr>
+<tr><td><a href="#flow">Edmonds-Karp</a></td><td>Counts how many separate ways out you have</td><td>Maximum flow, with BFS</td><td>O(flow × E)</td><td><code>MaxFlow.cpp</code></td></tr>
+<tr><td><a href="#cut">Minimum cut</a></td><td>Finds the fewest roadblocks that stop you</td><td>Read off the full flow</td><td>O(E) more</td><td><code>MinimumCut.cpp</code></td></tr>
+<tr><td><a href="#hungarian">Hungarian algorithm</a></td><td>Gives each roadblock its own cop</td><td>Best matching, with prices</td><td>O(blocks² × cops)</td><td><code>Hungarian.cpp</code></td></tr>
+<tr><td><a href="#astar">A*</a></td><td>Finds one police car’s route when you play the police</td><td>Heuristic search</td><td>O(E log V), but looks at far less</td><td><code>AStar.cpp</code></td></tr>
+<tr><td><a href="#minimax">Minimax with alpha-beta</a></td><td>The computer robber thinks a few moves ahead</td><td>Game-tree search</td><td>O(b^d) at worst, b choices, d moves deep</td><td><code>RobberSearch.cpp</code></td></tr>
+<tr><td><a href="#bfs">BFS</a></td><td>Checks if standing cops surround you</td><td>Graph search</td><td>O(V + E)</td><td><code>Game.cpp</code></td></tr>
+</tbody></table></div>
+<h4>Three words used everywhere</h4>
+<ul><li><b>Graph:</b> dots joined by lines. Here the dots are junctions and the lines are roads.</li><li><b>Weight:</b> a number on each line. Here it is the time to drive that road, which is its length.</li><li><b>Adjacency list:</b> how we store the graph. Each junction keeps a short list of the roads that leave it. That is O(V + E) memory. A full table would need 190 × 190 cells, nearly all empty.</li></ul>
+</div></section>
+
+<section id="city"><div class="band sign part"><div class="in"><h2>Making the city</h2><p>These steps turn one number into a city. The same number always gives the same city.</p></div></div>
+<div class="band" style="padding-top:0"><div class="in">
+
+<article class="algo" id="random"><div>
+<h3>SplitMix64: random numbers that repeat</h3>
+<p class="what">A city must look random, but city 7 must be the same city on every computer.</p>
+<h4>How it works</h4>
+<p>The generator keeps one 64-bit number. For each new random number it adds a fixed constant, then scrambles the bits with shifts and multiplications. Inputs that are close give results that look unrelated.</p>
+<pre>state += 0x9E3779B97F4A7C15;
+x = state;
+x = (x ^ (x &gt;&gt; 30)) * 0xBF58476D1CE4E5B9;
+x = (x ^ (x &gt;&gt; 27)) * 0x94D049BB133111EB;
+return x ^ (x &gt;&gt; 31);</pre>
+<h4>A trap we avoid</h4>
+<p>To get a number from 0 to 99, people write <code>random % 100</code>. The 2⁶⁴ possible values do not divide evenly by 100, so small results come up very slightly more often. We throw away the few values at the top that cause this and draw again.</p>
+<p>The same bit scrambling is the hash function of our <a href="#hash">hash table</a>.</p>
+</div><figure class="demo side" id="d-seed"></figure></article>
+
+<article class="algo" id="poisson"><div>
+<h3>Poisson disk sampling: where the junctions go</h3>
+<p class="what">It scatters points at random, but never closer than a fixed spacing. Plain random points would make clumps and empty areas.</p>
+<h4>Step by step</h4>
+<ol><li>Put the first point in the middle. This is the bank. Add it to the <b>active</b> list: the points that may still have room around them.</li><li>Pick a random active point.</li><li>Try up to 30 random places around it, between 1 and 2 spacings away.</li><li>Keep the first place that is inside the city and at least one spacing from every other point. It becomes active too.</li><li>If all 30 tries fail, take the point off the active list.</li><li>Stop when no point is active.</li></ol>
+<h4>The spatial hash makes it fast</h4>
+<p>“Is any point too close?” sounds like a check against every point. Instead, the map is divided into square cells one spacing wide, and a hash table stores which points are in each cell. A point closer than one spacing can only be in the same cell or one of the 8 around it. So we look at <b>9 cells</b>, however big the city is.</p>
+<h4>Cost</h4>
+<p>O(V) on average. Each point is added once and retired once, with at most 30 tries each time, and each try looks at 9 cells with only a few points in them. The method is from Robert Bridson (2007).</p>
+</div><figure class="demo side" id="d-poisson"></figure></article>
+
+<article class="algo" id="delaunay"><div>
+<h3>Delaunay triangulation: which roads are possible</h3>
+<p class="what">It joins nearby points into triangles. The edges of the triangles are our possible roads. They never cross, and they join real neighbours.</p>
+<h4>The rule</h4>
+<p>Draw the circle through the three corners of any triangle. <b>No other point may be inside it.</b> This rule avoids long, thin triangles, which would make ugly streets.</p>
+<h4>Step by step (Bowyer-Watson)</h4>
+<ol><li>Start with one huge triangle around the whole map.</li><li>Add the points one at a time.</li><li>Find every triangle whose circle contains the new point. They now break the rule, so remove them. This leaves a hole.</li><li>Find the outline of the hole. An edge inside the hole belonged to two removed triangles. An edge on the outline belonged to only one.</li><li>Join every outline edge to the new point. The hole is filled with correct triangles.</li><li>At the end, remove the triangles that use a corner of the huge triangle.</li></ol>
+<h4>Why whole numbers matter</h4>
+<p>The circle test multiplies four differences together. With decimal numbers it can round to the wrong answer and break the triangulation. Our positions are whole numbers from 0 to 4096, so the result always fits in 64 bits and is exact.</p>
+<h4>Cost</h4>
+<p>O(V²): for each new point we look at every triangle, and there are about 2V of them at the end. Faster methods take O(V log V). Making a whole city of 190 junctions takes about 1 ms, so we kept the simple one.</p>
+</div><figure class="demo side" id="d-delaunay"></figure></article>
+
+<article class="algo" id="kruskal"><div>
+<h3>Kruskal’s algorithm: the roads we must have</h3>
+<p class="what">It finds the <b>minimum spanning tree</b>: the set of roads with the least total length that still connects every junction.</p>
+<h4>Step by step</h4>
+<ol><li>Sort all possible roads from shortest to longest, with <a href="#merge">merge sort</a>.</li><li>At the start, every junction is its own group.</li><li>Take the next road. If its ends are in two different groups, keep the road and join the groups.</li><li>If both ends are already in one group, skip it. It would only make a loop.</li><li>After V − 1 roads are kept, everything is one group.</li></ol>
+<h4>Union-find answers “same group?”</h4>
+<p>Each group is a small tree, and its root is the name of the group. Two junctions are in the same group if they have the same root. Two tricks keep the trees almost flat: the smaller group goes under the larger one, and each walk to the root shortens the path for next time.</p>
+<pre>int Find(int item) {
+    while (parent[item] != item) {
+        parent[item] = parent[parent[item]]; // skip a level for next time
+        item = parent[item];
+    }
+    return item;
+}</pre>
+<h4>Why taking the shortest road is right</h4>
+<p>Take the moment we keep a road. It is the shortest road that leaves its group, because all shorter ones were looked at before. Any way to connect the city must leave that group somehow. If it uses a longer road there, swapping it for ours makes the total shorter. So keeping our road is never a mistake.</p>
+<h4>Why only Delaunay edges?</h4>
+<p>A minimum spanning tree can always be found inside the Delaunay triangulation. So we sort about 3V edges, not all V²/2 pairs, and lose nothing.</p>
+<h4>Cost</h4>
+<p>O(E log E), because of the sorting. Union-find is almost O(1) per question.</p>
+</div><figure class="demo side" id="d-kruskal"></figure></article>
+
+<article class="algo" id="hull"><div>
+<h3>Loops, and the convex hull for the exits</h3>
+<p class="what">A tree has exactly one route between any two places, so a chase in it would be boring. We add about 40% of the skipped roads back, except very long ones.</p>
+<p>Then the exits must go on the rim of the city. The <b>convex hull</b> is the shape of a rubber band stretched around all the points.</p>
+<h4>Step by step (Andrew’s monotone chain)</h4>
+<ol><li>Sort the points from left to right.</li><li>Walk through them and push each one onto a <b>stack</b>.</li><li>Before each push, look at the last two points on the stack and the new one. If they do not turn left, the middle one is a dent. Pop it, and check again.</li><li>This gives the bottom half. Walk back from right to left for the top half.</li></ol>
+<p>The turn test is one small formula, the cross product of the two directions. It is positive for a left turn and negative for a right turn.</p>
+<h4>Choosing the exits</h4>
+<p>The first exit is a random point of the rim. Each next exit is the rim point <b>farthest from all exits so far</b>. This spreads them around the city.</p>
+<h4>Cost</h4>
+<p>O(V log V) for the sorting. The walk is only O(V), because in each half a point is pushed once and popped for good at most once.</p>
+</div><figure class="demo side" id="d-hull"></figure></article>
+
+<article class="algo wide" id="fair"><div>
+<h3>Is the city fair?</h3>
+<p class="what">Before you see a city, the police make one plan for it. The city is thrown away if you could already reach an exit first, or if the police could already seal it. Then the next number is tried.</p>
+<p>A fair city does not promise that a perfect player can win. It only means that neither side has already won. The small city in these demos is not fair: the police can seal it at once, which makes it good for showing every step.</p>
+</div></article>
+</div></div></section>
+<section id="police"><div class="band sign part"><div class="in"><h2>The police turn</h2><p>Before every move you make, the police run these algorithms again. In a normal city that takes about a quarter of a millisecond.</p></div></div>
+<div class="band" style="padding-top:0"><div class="in">
+
+<article class="algo" id="dijkstra"><div>
+<h3>Dijkstra: who gets where first?</h3>
+<p class="what">It finds the fastest time from a start to <b>every</b> junction, in one run.</p>
+<h4>The idea</h4>
+<p>Imagine water spreading from the start along all roads at the same speed. Dijkstra handles the junctions in the order the water reaches them.</p>
+<h4>Step by step</h4>
+<ol><li>The start has time 0. All others have time “infinite”.</li><li>Put the start in a <a href="#heap">binary heap</a>, which always gives back the smallest time.</li><li>Pop the junction with the smallest time. That time is now final.</li><li>For each road from it, work out its time + the road. If that beats the neighbour’s best time, store it, remember where we came from, and push the neighbour.</li><li>Stop when the heap is empty.</li></ol>
+<pre>const Visit visit = heap.Pop();
+if (visit.time &gt; paths.time[visit.intersection])
+    continue;   // an old entry: we found a faster way since adding it
+for (const Road&amp; road : graph.RoadsFrom(visit.intersection)) {
+    const int arrival = visit.time + road.time;
+    if (arrival &lt; paths.time[road.to]) {
+        paths.time[road.to] = arrival;
+        paths.previous[road.to] = visit.intersection;
+        heap.Push({arrival, road.to});
+    }
+}</pre>
+<h4>Why a popped time is final</h4>
+<p>Any other way to that junction must go through something still in the heap. Those times are all at least as big, and roads never take negative time. So no later discovery can be faster.</p>
+<h4>Old entries</h4>
+<p>Our heap cannot change an entry that is already inside. When we find a faster way we just push again. The slow copy comes out later and is skipped. The cost stays O(E log V).</p>
+<h4>Starting from all cops at once</h4>
+<p>For the police we need the time of the <b>first</b> cop at each junction. That does not take one run per cop. Put all cops in the heap at time 0 and run once. It is like one extra start with a road of length 0 to every cop. A cop in the middle of a road puts in both ends of that road, with the time left to each.</p>
+<h4>Your safe area</h4>
+<p>Compare the two results. A junction is <b>pink</b> if you are strictly first, and <b>blue</b> if a cop is first or it is a tie. The police can only block blue junctions. If an exit is pink, you can always escape, because your whole fastest route to it is pink too.</p>
+</div><figure class="demo side" id="d-dijkstra"></figure></article>
+
+<article class="algo" id="flow"><div>
+<h3>Maximum flow: how many ways out?</h3>
+<p class="what">It counts how many routes to the exits fit at the same time, if every blue junction may be used by only one route. We use the <b>Edmonds-Karp</b> algorithm.</p>
+<h4>The idea</h4>
+<p>Think of water pipes from you to the exits. If 4 such routes fit, the police need at least 4 roadblocks, because one roadblock can stop only one of them.</p>
+<h4>Step by step</h4>
+<ol><li>Search with BFS (breadth-first search) for a route from you to any exit that still has room. BFS finds the one with the fewest steps.</li><li>Fill that route with as much as fits. Through a blue junction, that is 1.</li><li>Repeat until no route has room left.</li></ol>
+<h4>Trick 1: split each junction in two</h4>
+<p>Flow algorithms limit pipes, not dots. We want to limit junctions. So each junction becomes an “in” dot and an “out” dot with one pipe between them.</p>
+<div style="background:var(--map);border-radius:12px;padding:8px;margin:10px 0 14px"><svg viewBox="0 0 520 130" role="img" aria-label="One junction becomes an in dot and an out dot joined by a pipe of size 1" style="display:block;width:100%;height:auto;font:600 15px Overpass,sans-serif"><g stroke="#8c9a93" stroke-width="4"><path d="M10 35 70 65M10 95 70 65M130 65 70 65"/><path d="M220 35 290 65M220 95 290 65M440 65 510 65"/></g><path d="M290 65H440" stroke="#ffcf33" stroke-width="7"/><path d="M155 65h34m-11-9 11 9-11 9" stroke="#fff" stroke-width="3" fill="none"/><circle cx="70" cy="65" r="22" fill="#55a9ff"/><circle cx="290" cy="65" r="22" fill="#55a9ff"/><circle cx="440" cy="65" r="22" fill="#55a9ff"/><g text-anchor="middle" fill="#0c1a2b"><text x="290" y="70">in</text><text x="440" y="70">out</text><text x="70" y="70">9</text></g><g text-anchor="middle"><text x="365" y="50" fill="#ffcf33">size 1</text><text x="365" y="118" fill="#eef3f0">roads have no limit</text></g></svg></div>
+<p>The pipe has size 1 if the police may block the junction. If the junction is pink, its pipe has no limit, because it can never be blocked.</p>
+<h4>Trick 2: every pipe has a twin going back</h4>
+<p>An early search can make a bad choice and stand in the way of a later one. So when 1 unit goes through a pipe, its twin in the other direction gets room for 1. A later search may use the twin, which means: <b>send that unit another way</b>. Without twins the answer can be too small.</p>
+<p>Search 4 in the demo does this. It arrives at junction 9, which is already full. It goes back along the older route to junction 6 and leads that route out through junction 5. Now both fit.</p>
+<h4>When no cut is possible</h4>
+<p>If a route uses only pink junctions, it has no limit at all. Then nobody can block you, and the search stops.</p>
+<h4>Cost</h4>
+<p>Each BFS is O(E). Every search adds at least 1 route, and each blue exit takes only one, so with 8 exits at most 8 routes fit. For any network, Edmonds-Karp is O(V × E²).</p>
+</div><figure class="demo side" id="d-flow"></figure></article>
+
+<article class="algo" id="cut"><div>
+<h3>Minimum cut: where to put the roadblocks</h3>
+<p class="what">It finds the smallest set of junctions that, once blocked, leaves you no way to any exit.</p>
+<h4>Max-flow = min-cut</h4>
+<p>This famous theorem says that the two numbers are always equal. Why?</p>
+<ul><li><b>Not fewer.</b> If k routes fit at the same time, each needs its own roadblock. So the police need at least k.</li><li><b>Not more.</b> When the flow is full, mark every dot that water from you can still reach. No exit is marked, so some pipes lead out of the marked area, and all of those are full. Roads have no limit, so they are never full. Only junction pipes of size 1 can be. They carry all k units, so there are exactly k of them, and blocking those k junctions is enough.</li></ul>
+<p>So the cut costs almost nothing extra. We already have the flow, and one more search finds the marked area.</p>
+<h4>Two cuts, one near you and one near the exits</h4>
+<p>There can be several smallest cuts. Marking from your side gives the one closest to <b>you</b>. Marking backwards from the exits gives the one closest to the <b>exits</b>. The police try the first. If a cop would be late, they try the second, where the cops often have more time.</p>
+<h4>Our own change</h4>
+<p>If every junction could be blocked, the smallest cut would nearly always be the few junctions right around you, where no cop can be in time. That is why only blue junctions count.</p>
+<div class="note"><p><b>A limit to be honest about:</b> there can be other smallest cuts between these two. The police do not try them, so they can miss a way to seal the city.</p></div>
+</div><figure class="demo side" id="d-cut"></figure></article>
+
+<article class="algo" id="hungarian"><div>
+<h3>Hungarian algorithm: which cop goes where</h3>
+<p class="what">It gives each roadblock its own cop, so that the <b>total</b> driving time is as small as possible.</p>
+<h4>Why not just send the nearest cop?</h4>
+<p>One cop can be the nearest to two roadblocks. If the first roadblock takes that cop, the second may be left with a very bad one. Trying every combination would work, but 8 roadblocks and 10 cops already have 1,814,400 of them.</p>
+<h4>The idea: prices</h4>
+<p>Each roadblock (row) and each cop (column) gets a price. The prices always follow one rule, for every pair:</p>
+<pre>cost − roadblock price − cop price ≥ 0</pre>
+<p>A pair where this is exactly 0 is called <b>free</b>. If we can match every roadblock using only free pairs, the total is the best possible.</p>
+<h4>Step by step</h4>
+<ol><li>Add one roadblock at a time.</li><li>Look for a free pair with a cop who has no job. If there is one, match them.</li><li>If the free cop already has a job, include the roadblock that cop works for, and look from there too.</li><li>If no pair is free, change the prices by the smallest amount that makes one free.</li><li>When we reach a cop without a job, move the matches along the path: each roadblock on it takes its new cop.</li></ol>
+<h4>Why the result is the best</h4>
+<p>By the rule, <b>any</b> way to share out the cops costs at least the sum of all prices. (Cop prices are never above 0, and a cop without a job has price 0.) Our result uses only free pairs, so it costs exactly the sum of all prices. Nothing can be cheaper.</p>
+<h4>Cops who would be late</h4>
+<p>In the game, the cost is a cop’s driving time, from one Dijkstra run per cop. If the cop would arrive after you, the cost is 1,000,000,000 instead. The algorithm avoids these whenever it can. If one is still in the result, this cut cannot be done in time.</p>
+<h4>Cost</h4>
+<p>O(roadblocks² × cops). With 10 of each that is about a thousand small steps.</p>
+</div><div class="side"><figure class="demo" id="d-hungarian"></figure></div></article>
+
+<article class="algo" id="real"><div>
+<h3>The real tables in our small city</h3>
+<p class="what">The first cut fails and the second one works. Look at the tables to see why.</p>
+<p><b>The cut near you.</b> Only cops 1 and 5 can be at roadblocks A, B and C in time. Two cops cannot hold three places, so one roadblock would always be late.</p>
+<p><b>The cut near the exits.</b> Every roadblock has its own cop in time, so the city is sealed. One cop has no job and drives at you.</p>
+<p>You can see the same tables in the game. Press <b>T</b> before any move.</p>
+</div><figure class="demo" id="d-real"></figure></article>
+
+<article class="algo wide" id="plan"><div>
+<h3>Putting it together</h3>
+<ol class="flowrow"><li><span class="h">Is there a cut?</span>If an exit is pink, there is none, and the police can only intercept.</li><li><span class="h">Is it small enough?</span>The police may hold only as many roadblocks as the menu allows.</li><li><span class="h">Is everyone in time?</span>The Hungarian algorithm tries the cut near you, then the one near the exits. If one works, the city is sealed.</li><li><span class="h">If not, intercept</span>Look at your fastest route to each exit, nearest exit first. Send a cop to the first place on it that a free cop can reach in time.</li><li><span class="h">Spare cops chase</span>Cops without a roadblock drive straight at you.</li></ol>
+<h4>Once sealed, always sealed</h4>
+<p>Every roadblock has a cop who arrives no later than you could. If you drive for some time t, each cop also gets t closer, and you cannot have come more than t closer to any roadblock. So all of them are still in time. This only works if the police keep the same roadblocks, so they do.</p>
+</div></article>
+
+<article class="algo wide" id="bfs"><div>
+<h3>BFS: are you surrounded?</h3>
+<p class="what">After each move the game checks whether you still have a way out past the cops who are standing still.</p>
+<p>Breadth-first search uses a <a href="#queue">queue</a>. Start with your junction. Take the front one, and add its neighbours to the back, but not those with a standing cop or those already seen. If an exit comes out, you can go on. If the queue runs empty, you are surrounded and the game is over. Every junction is handled at most once, so it is O(V + E).</p>
+<p><b>BFS or Dijkstra?</b> BFS finds the route with the fewest roads. Dijkstra finds the one with the least time. Here we only ask whether any route exists, so BFS is enough.</p>
+</div></article>
+</div></div></section>
+
+<section id="play"><div class="band sign part"><div class="in"><h2>Playing the police</h2><p>You can also play the other side: you give the police their orders, and the robber is the computer. Two more algorithms make that work.</p></div></div>
+<div class="band" style="padding-top:0"><div class="in">
+
+<article class="algo" id="astar"><div>
+<h3>A*: the route for one car</h3>
+<p class="what">When you send a police car somewhere, A* finds its fastest route. It is Dijkstra with one change: it knows where it is going.</p>
+<h4>The idea</h4>
+<p>Dijkstra spreads out in every direction, like water. A* orders the heap by <b>time so far + a guess of the time still to go</b>. Junctions that lead towards the goal come out first, so the search hardly looks behind it.</p>
+<pre>estimate = time so far + guess
+guess    = straight-line distance to the goal
+           × smallest time per length of any road</pre>
+<h4>Why it still finds the fastest route</h4>
+<ul><li><b>The guess never says too much.</b> It is the straight-line distance times the smallest time per unit of length of any road. No route can be faster than that. A guess like this is called <b>admissible</b>.</li><li><b>The guess changes smoothly.</b> Along any road it changes by at most the time the road takes. This is called <b>consistent</b>, and it means a junction’s time is final when it leaves the heap, just as in Dijkstra.</li></ul>
+<h4>A detail that matters</h4>
+<p>Road times are rounded lengths, so a road can be half a unit faster than its length. The plain straight-line distance could then guess slightly too much. Multiplying by the smallest time per length fixes that.</p>
+<h4>When to use which</h4>
+<p>A* is for <b>one</b> goal: a car’s route, or the hint in robber mode. The police plan needs the time to <b>every</b> junction, so it still uses Dijkstra. In our tests A* looks at 16 junctions on average where Dijkstra, stopping at the goal, looks at 78.</p>
+</div><figure class="demo side" id="d-astar"></figure></article>
+
+<article class="algo" id="minimax"><div>
+<h3>Minimax with alpha-beta: the robber that thinks ahead</h3>
+<p class="what">The computer robber picks the move with the best result, assuming the police then do whatever is worst for it.</p>
+<h4>The game tree</h4>
+<p>From the robber’s junction, each road is a choice. After each choice the police pick a plan, then the robber moves again, and so on. Drawn out, this is a tree. The robber takes the <b>largest</b> value at its levels, and the police take the <b>smallest</b> at theirs. That is minimax.</p>
+<h4>What counts as good</h4>
+<p>At the bottom of the tree the position gets a score. A safe exit is a sure escape. A city the police can seal is a sure loss. Otherwise the score is the robber’s best lead over the police at any exit.</p>
+<h4>Keeping the tree small</h4>
+<p>The police could send every car anywhere. With 6 cars and about 3 roads each that is 3⁶ = 729 choices every turn. So in the search they choose between three whole plans: keep the current orders, our minimum-cut plan, or chase. The first move is always against the real orders, which the robber can see.</p>
+<h4>Alpha-beta pruning</h4>
+<p>Some branches cannot change the answer. Say one move already guarantees the robber 3. On the next move, the police’s first reply gives only 2. The police would choose 2 or less there, so that move is worse than 3 whatever the other replies are. They are skipped. The result is exactly the same as plain minimax.</p>
+<ul><li><b>Alpha</b> is the best the robber is already sure of. <b>Beta</b> is the best the police are already sure of.</li><li>When alpha ≥ beta, the rest of that position is skipped.</li><li>It skips more when good moves are tried first. So the robber first searches 1 move deep, then 2, then 3, and tries the best move from the last search first. This is <b>iterative deepening</b>, and it also lets it stop when time runs out.</li></ul>
+<h4>How strong is it?</h4>
+<p>Against the minimum-cut police with 6 cars, it is stopped in only 5% of fair cities. The careful robber, which only compares times, is stopped in 62%. In a test on real positions, alpha-beta looked at 2,596 positions where plain minimax looked at 3,800, and both chose the same moves.</p>
+</div><figure class="demo side" id="d-minimax"></figure></article>
+</div></div></section>
+
+<section id="data"><div class="band sign part"><div class="in"><h2>Data structures</h2><p>All of these are our own, with no STL or Unreal containers. Every algorithm above stands on them.</p></div></div>
+<div class="band" style="padding-top:0"><div class="in">
+
+<article class="algo" id="array"><div>
+<h3>Dynamic array and stack</h3>
+<p class="what">A list in one block of memory that grows when it is full.</p>
+<p>Any item is found in O(1), because its place in memory is easy to calculate. When the block is full, everything moves to a new block <b>twice</b> the size.</p>
+<h4>Why adding is still O(1)</h4>
+<p>Moving n items looks expensive, but it happens only after at least n/2 cheap adds. Shared between them, each add pays a small constant amount. This is called <b>amortised</b> O(1). If the block grew by a fixed number of places instead of doubling, adding would cost O(n).</p>
+<p>A <b>stack</b> is the same array used only at its end: push adds there and pop takes from there. The convex hull uses one, and Dijkstra uses one to turn a route the right way round.</p>
+</div><figure class="demo side" id="d-array"></figure></article>
+
+<article class="algo" id="queue"><div>
+<h3>Ring queue</h3>
+<p class="what">First in, first out, like a line of people. BFS needs it.</p>
+<p>Taking the front item out of a normal array would move all the others. A ring queue moves nothing. It only remembers where the front is. When the back reaches the end of the array, it continues at the start, in the places that are free again.</p>
+<pre>slots[(front + count) % slots.Num()] = value;   // push
+front = (front + 1) % slots.Num();              // pop</pre>
+<p>Push is O(1) amortised, because a full ring doubles like the array. Pop is O(1).</p>
+</div><figure class="demo side" id="d-queue"></figure></article>
+
+<article class="algo" id="heap"><div>
+<h3>Binary heap</h3>
+<p class="what">It always gives you the smallest item. Dijkstra uses it to find the next junction.</p>
+<p>It is a tree with one rule: <b>no parent is larger than its children</b>. So the smallest is always at the top. The tree is stored in an array without any pointers: the children of item <code>i</code> are at <code>2i + 1</code> and <code>2i + 2</code>.</p>
+<ul><li><b>Push:</b> put the item at the end, then swap it with its parent while it is smaller.</li><li><b>Pop:</b> take the top, move the last item there, then swap it with its smaller child while that child is smaller.</li></ul>
+<p>The tree has about log₂ n levels, so both are O(log n). With 1000 items that is about 10 swaps. Looking at the top is O(1).</p>
+</div><figure class="demo side" id="d-heap"></figure></article>
+
+<article class="algo" id="hash"><div>
+<h3>Hash table</h3>
+<p class="what">Finds a value by its key in O(1) on average, without searching.</p>
+<p>A <b>hash function</b> turns the key into a number, and the remainder after dividing by the number of buckets says which bucket to use. Two keys can land in the same bucket, so each bucket is a short linked list. This is called <b>chaining</b>.</p>
+<p>When there are as many entries as buckets, the number of buckets doubles and every entry moves to its new bucket. So the lists stay short. In the worst case all keys land in one bucket and finding is O(n), but a good hash function makes that very unlikely.</p>
+<p>In the project it stores the cells of the spatial grid, and it removes double edges after the triangulation.</p>
+</div><figure class="demo side" id="d-hash"></figure></article>
+
+<article class="algo" id="merge"><div>
+<h3>Merge sort</h3>
+<p class="what">Splits the list in half, sorts each half the same way, then merges the two sorted halves.</p>
+<p>Merging is easy: compare the two front items, take the smaller one, and repeat. A list of one item is already sorted, so the splitting ends there. This is <b>divide and conquer</b>.</p>
+<h4>Cost</h4>
+<p>There are about log₂ n levels, and each level merges n items. So it is O(n log n), always. It needs O(n) extra memory.</p>
+<h4>Why not quicksort?</h4>
+<p>Quicksort can fall to O(n²) with bad luck. Merge sort cannot. It is also <b>stable</b>: equal items keep their order. So two roads of the same length always come in the same order, and a city number always gives the same city.</p>
+</div><figure class="demo side" id="d-merge"></figure></article>
+</div></div></section>
+
+<section id="proof"><div class="band sign part"><div class="in"><h2>Does it work?</h2><p>The minimum-cut police stop a careful robber far more often than police who just chase.</p></div></div>
+<div class="band"><div class="in">
+<h3>Games in which the robber was stopped</h3>
+<p style="margin-top:10px">About 300 fair cities for each number of cops, the same cities for both. The careful robber is a script that compares its own time to each exit with the police’s time. The numbers are in <code>Experiments/Results/summary.csv</code>.</p>
+<div class="bars" id="bars"></div>
+<p style="margin-top:18px">The <a href="#minimax">minimax robber</a> is much harder to stop. With 6 cops, the minimum-cut police stop it in only 5% of fair cities, and with 10 cops in 50%.</p>
+<p>A robber who just drives to the nearest exit is stopped every time by the minimum-cut police, and 46% to 70% of the time by the chase.</p>
+<h3 style="margin-top:40px">How time grows with the city</h3>
+<div class="scroll" style="max-width:760px;margin-top:10px"><table class="stack"><thead><tr><th>Junctions</th><th>Roads</th><th>Making the city</th><th>One police turn, 10 cops</th></tr></thead><tbody>
+<tr><td>94</td><td>151</td><td>0.5 ms</td><td>0.14 ms</td></tr><tr><td>187</td><td>317</td><td>1.1 ms</td><td>0.24 ms</td></tr><tr><td>905</td><td>1579</td><td>10.5 ms</td><td>1.28 ms</td></tr><tr><td>4663</td><td>8244</td><td>180.6 ms</td><td>8.91 ms</td></tr></tbody></table></div>
+<p style="margin-top:14px">From 905 to 4663 junctions the city is about 5 times larger. Making it takes 17 times longer, mostly because the triangulation is O(V²). The police turn takes only 7 times longer.</p>
+<h3 style="margin-top:40px">How we know the code is right</h3>
+<p style="margin-top:10px">The main algorithms are tested against slow methods that are obviously correct. Minimum cut is compared with trying every set of junctions, the Hungarian algorithm with every assignment, Dijkstra with Bellman-Ford, and Kruskal with Prim. A* is compared with Dijkstra, and alpha-beta with plain minimax. Whole games are also played to check that a sealed city never lets the robber out. All 30 tests pass.</p>
+</div></div></section>
+
+<section id="ask"><div class="band sign part"><div class="in"><h2>Questions to expect</h2><p>Try to answer each one yourself before you open it.</p></div></div>
+<div class="band"><div class="in">
+<details><summary>Why does Dijkstra fail with negative roads?</summary><p>It treats a popped time as final, because nothing later can be smaller. A negative road could make a later route smaller, and the proof breaks. Our times are lengths, so they are always positive.</p></details>
+<details><summary>Why not run Dijkstra from each exit to find your fastest route?</summary><p>Roads go both ways and take the same time, so one run from you already gives the times to all exits.</p></details>
+<details><summary>What is the difference between Ford-Fulkerson and Edmonds-Karp?</summary><p>Ford-Fulkerson says: find any route with room and fill it, until there is none. Edmonds-Karp is the same, but always picks a route with the fewest steps, using BFS. That gives a guaranteed limit on the number of searches, whatever the pipe sizes are.</p></details>
+<details><summary>Why do you split junctions for the minimum cut?</summary><p>Maximum flow limits edges. To limit a junction we split it into “in” and “out” with an edge of size 1 between them. Then cutting that edge is the same as blocking the junction.</p></details>
+<details><summary>What happens on a tie?</summary><p>The police win it. If a cop and you arrive at the same moment, you are caught, so a tie counts as blue.</p></details>
+<details><summary>Why is greedy right for Kruskal, but not for sending cops?</summary><p>In Kruskal, a kept road can always be part of a best answer, because of the swap argument. For cops, taking the nearest one can use up a cop that another roadblock needs much more. So a choice that looks best now can make the total worse.</p></details>
+<details><summary>Why is A* faster than Dijkstra, and when is it wrong?</summary><p>It looks at fewer junctions because the guess pulls it towards the goal. It can give a wrong route only if the guess says more than the real time left. Ours never does, because it uses the smallest time per length of any road.</p></details>
+<details><summary>Does alpha-beta change which move the robber picks?</summary><p>No. It only skips branches that cannot change the answer. Our test runs both on real positions and checks that the value and the move are the same.</p></details>
+<details><summary>What would you improve?</summary><p>Find the first bad triangle directly, for a faster triangulation. Try more smallest cuts than the two outer ones. Let the police look ahead with minimax too: the minimax robber shows that they need it.</p></details>
+</div></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0">The code is in <code>Source/CopsCore</code>. Claude, an AI tool, helped write this page and the project’s code. We asked, and this is allowed.</p></div></footer>
+<script>
+{
+// A copy of the project's algorithms in JavaScript. Each one also writes down
+// its steps, so the demos can show them.
+const MAP = 4096, R = MAP / 2, M64 = (1n << 64n) - 1n;
+function mix(x) {
+  x = ((x ^ (x >> 30n)) * 0xBF58476D1CE4E5B9n) & M64;
+  x = ((x ^ (x >> 27n)) * 0x94D049BB133111EBn) & M64;
+  return x ^ (x >> 31n);
+}
+class Random {
+  constructor(seed) { this.state = BigInt(seed); }
+  next() { this.state = (this.state + 0x9E3779B97F4A7C15n) & M64; return mix(this.state); }
+  int(min, max) {
+    const range = BigInt(max - min + 1), limit = M64 - M64 % range;
+    let v = this.next();
+    while (v >= limit) v = this.next();
+    return min + Number(v % range);
+  }
+}
+const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+const turn = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+function inside(a, b, c, p) {
+  const B = BigInt, ax = B(a.x - p.x), ay = B(a.y - p.y), bx = B(b.x - p.x), by = B(b.y - p.y), cx = B(c.x - p.x), cy = B(c.y - p.y);
+  return (ax * ax + ay * ay) * (bx * cy - by * cx) - (bx * bx + by * by) * (ax * cy - ay * cx) + (cx * cx + cy * cy) * (ax * by - ay * bx) > 0n;
+}
+function removeSwap(list, i) { const last = list.pop(); if (i < list.length) list[i] = last; }
+
+function poisson(spacing, rnd, steps) {
+  const points = [], active = [], centre = { x: R, y: R };
+  const place = p => { active.push(points.length); points.push(p); };
+  place(centre);
+  steps.push({ n: 1, active: [0], from: -1, tried: [] });
+  while (active.length) {
+    const pick = rnd.int(0, active.length - 1), id = active[pick], from = points[id], tried = [];
+    let placed = false;
+    for (let t = 0; t < 30 && !placed; ++t) {
+      let dx, dy, d;
+      do { dx = rnd.int(-2 * spacing, 2 * spacing); dy = rnd.int(-2 * spacing, 2 * spacing); d = dx * dx + dy * dy; } while (d < spacing ** 2 || d > 4 * spacing ** 2);
+      const c = { x: from.x + dx, y: from.y + dy };
+      if (dist2(c, centre) <= R * R && !points.some(p => dist2(p, c) < spacing ** 2)) { place(c); placed = true; }
+      else tried.push(c);
+    }
+    if (!placed) removeSwap(active, pick);
+    steps.push({ n: points.length, active: active.slice(), from: id, tried, placed });
+  }
+  return points;
+}
+function delaunay(points, steps) {
+  const n = points.length, all = points.concat([{ x: -MAP, y: -MAP }, { x: 14000, y: -MAP }, { x: -MAP, y: 14000 }]);
+  let tri = [[n, n + 1, n + 2]];
+  for (let p = 0; p < n; ++p) {
+    const edges = [], bad = [], before = tri.slice();
+    for (let t = tri.length - 1; t >= 0; --t) {
+      const [a, b, c] = tri[t];
+      if (inside(all[a], all[b], all[c], all[p])) { bad.push(tri[t]); edges.push([a, b], [b, c], [c, a]); removeSwap(tri, t); }
+    }
+    const rim = edges.filter(e => !edges.some(f => e[0] === f[1] && e[1] === f[0]));
+    for (const e of rim) tri.push([e[0], e[1], p]);
+    steps.push({ p, before, bad, rim, after: tri.slice() });
+  }
+  return tri.filter(t => t.every(v => v < n));
+}
+function uniqueEdges(tri) {
+  const seen = new Set(), out = [];
+  for (const [a, b, c] of tri) for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+    const e = { a: Math.min(u, v), b: Math.max(u, v) }, k = e.a + '-' + e.b;
+    if (!seen.has(k)) { seen.add(k); out.push(e); }
+  }
+  return out;
+}
+class UnionFind {
+  constructor(n) { this.parent = [...Array(n).keys()]; this.size = Array(n).fill(1); }
+  find(i) { while (this.parent[i] !== i) { this.parent[i] = this.parent[this.parent[i]]; i = this.parent[i]; } return i; }
+  union(a, b) {
+    a = this.find(a); b = this.find(b);
+    if (a === b) return false;
+    if (this.size[a] < this.size[b]) [a, b] = [b, a];
+    this.parent[b] = a; this.size[a] += this.size[b];
+    return true;
+  }
+}
+function kruskal(points, edges, steps) {
+  const sorted = edges.map(e => ({ ...e, d: dist2(points[e.a], points[e.b]) })).sort((p, q) => p.d - q.d); // also stable
+  const uf = new UnionFind(points.length), tree = [], unused = [];
+  for (const e of sorted) {
+    const kept = uf.union(e.a, e.b);
+    (kept ? tree : unused).push(e);
+    steps.push({ e, kept, tree: tree.length, unused: unused.length, group: points.map((_, i) => uf.find(i)) });
+  }
+  return { tree, unused };
+}
+function hull(points, steps) {
+  const order = points.map((_, i) => i).sort((a, b) => points[a].x - points[b].x || points[a].y - points[b].y), out = [];
+  for (let half = 0; half < 2; ++half) {
+    const chain = [];
+    for (let i = 0; i < order.length; ++i) {
+      const next = order[half ? order.length - 1 - i : i];
+      while (chain.length >= 2) {
+        const last = chain.pop();
+        if (turn(points[chain[chain.length - 1]], points[last], points[next]) > 0) { chain.push(last); break; }
+        steps.push({ half, chain: chain.concat(last), next, popped: last, done: out.slice() });
+      }
+      chain.push(next);
+      steps.push({ half, chain: chain.slice(), next, done: out.slice() });
+    }
+    chain.pop();
+    out.push(...chain);
+  }
+  steps.push({ chain: out.concat(out[0]), done: [], end: true });
+  return out;
+}
+function makeCity({ seed, size, exits, cops }) {
+  const rnd = new Random(seed), log = { poisson: [], delaunay: [], kruskal: [], hull: [] };
+  const spacing = Math.max(1, Math.trunc(Math.sqrt(0.7 * 3.14159265358979 * R * R / size)));
+  const points = poisson(spacing, rnd, log.poisson);
+  const possible = uniqueEdges(delaunay(points, log.delaunay));
+  const span = kruskal(points, possible, log.kruskal);
+  const roads = span.tree.slice(), longest = 4 * spacing * spacing;
+  for (const e of span.unused) if (e.d <= longest && rnd.int(1, 100) <= 40) roads.push(e);
+  const graph = points.map(() => []);
+  for (const e of roads) {
+    e.t = Math.trunc(Math.sqrt(e.d) + 0.5);
+    graph[e.a].push({ to: e.b, t: e.t }); graph[e.b].push({ to: e.a, t: e.t });
+  }
+  const outline = hull(points, log.hull), left = outline.slice(), chosen = [];
+  let next = rnd.int(0, left.length - 1);
+  while (chosen.length < exits && left.length) {
+    chosen.push(left[next]); removeSwap(left, next);
+    let far = -1;
+    left.forEach((p, i) => { const d = Math.min(...chosen.map(x => dist2(points[p], points[x]))); if (d > far) { far = d; next = i; } });
+  }
+  const allowed = points.map((_, i) => i).filter(i => dist2(points[i], points[0]) >= Math.trunc(MAP / 5) ** 2), starts = [];
+  while (starts.length < cops && allowed.length) { const i = rnd.int(0, allowed.length - 1); starts.push(allowed[i]); removeSwap(allowed, i); }
+  return { points, spacing, possible, tree: span.tree, roads, graph, outline, exits: chosen, cops: starts, bank: 0, log };
+}
+class Heap {
+  constructor(less) { this.items = []; this.less = less; }
+  push(v) {
+    const a = this.items; let i = a.push(v) - 1;
+    while (i > 0) { const p = (i - 1) >> 1; if (!this.less(a[i], a[p])) break; [a[i], a[p]] = [a[p], a[i]]; i = p; }
+  }
+  pop() {
+    const a = this.items, top = a[0]; removeSwap(a, 0);
+    for (let i = 0; ;) {
+      const l = 2 * i + 1, r = l + 1; let s = i;
+      if (l < a.length && this.less(a[l], a[s])) s = l;
+      if (r < a.length && this.less(a[r], a[s])) s = r;
+      if (s === i) return top;
+      [a[i], a[s]] = [a[s], a[i]]; i = s;
+    }
+  }
+}
+function dijkstra(graph, starts, steps) {
+  const time = graph.map(() => Infinity), prev = graph.map(() => -1), done = graph.map(() => false);
+  const heap = new Heap((p, q) => p.t !== q.t ? p.t < q.t : p.at < q.at);
+  for (const s of starts) if (time[s] > 0) { time[s] = 0; heap.push({ t: 0, at: s }); }
+  const save = o => steps && steps.push({ time: time.slice(), prev: prev.slice(), done: done.slice(), heap: heap.items.slice(), ...o });
+  save({ at: -1 });
+  while (heap.items.length) {
+    const v = heap.pop();
+    if (v.t > time[v.at]) { save({ at: v.at, old: v.t }); continue; }
+    done[v.at] = true;
+    const better = [];
+    for (const r of graph[v.at]) {
+      const t = v.t + r.t;
+      if (t < time[r.to]) { better.push({ to: r.to, was: time[r.to], t }); time[r.to] = t; prev[r.to] = v.at; heap.push({ t, at: r.to }); }
+    }
+    save({ at: v.at, better });
+  }
+  return { time, prev, route(to) { const out = []; for (let a = to; a !== -1; a = prev[a]) out.unshift(a); return out; } };
+}
+const FULL = 1e6;
+function minCut(graph, robber, exits, can, steps) {
+  const n = graph.length, sink = 2 * n, pipes = [], from = Array.from({ length: 2 * n + 1 }, () => []);
+  const add = (a, b, room) => { from[a].push(pipes.length); pipes.push({ to: b, room }); from[b].push(pipes.length); pipes.push({ to: a, room: 0 }); };
+  graph.forEach((roads, i) => { add(2 * i, 2 * i + 1, can[i] && i !== robber ? 1 : FULL); for (const r of roads) add(2 * i + 1, 2 * r.to, FULL); });
+  for (const e of exits) add(2 * e + 1, sink, FULL);
+  const source = 2 * robber + 1;
+  let flow = 0; const net = new Map();
+  for (; flow < FULL;) {
+    const by = Array(2 * n + 1).fill(-1), queue = [source], order = [robber];
+    for (let h = 0; h < queue.length && by[sink] === -1; ++h) for (const p of from[queue[h]]) {
+      const to = pipes[p].to;
+      if (pipes[p].room > 0 && by[to] === -1 && to !== source) { by[to] = p; queue.push(to); if (to < sink) order.push(to >> 1); }
+    }
+    const before = [...net.values()];
+    if (by[sink] === -1) { steps.push({ order, path: null, before, after: before, flow }); break; }
+    const nodes = []; let amount = FULL;
+    for (let v = sink; v !== source; v = pipes[by[v] ^ 1].to) { nodes.unshift(v); amount = Math.min(amount, pipes[by[v]].room); }
+    for (let v = sink; v !== source; v = pipes[by[v] ^ 1].to) { pipes[by[v]].room -= amount; pipes[by[v] ^ 1].room += amount; }
+    nodes.unshift(source);
+    const path = [];
+    for (let i = 1; i < nodes.length - 1; ++i) {
+      const a = nodes[i - 1] >> 1, b = nodes[i] >> 1;
+      if (a === b) continue;
+      const undo = nodes[i] % 2 === 1, [u, v] = undo ? [b, a] : [a, b], k = u + '-' + v, old = net.get(k);
+      path.push({ from: a, to: b, undo });
+      const uses = (old ? old.uses : 0) + (undo ? -1 : 1);
+      uses ? net.set(k, { from: u, to: v, uses }) : net.delete(k);
+    }
+    flow += amount;
+    steps.push({ order, path, before, after: [...net.values()], flow });
+  }
+  const walk = (start, ok) => { const seen = Array(2 * n + 1).fill(false), q = [start]; seen[start] = true; for (const v of q) for (const p of from[v]) { const to = pipes[p].to; if (!seen[to] && ok(p)) { seen[to] = true; q.push(to); } } return seen; };
+  const a = walk(source, p => pipes[p].room > 0), z = walk(sink, p => pipes[p ^ 1].room > 0), ids = graph.map((_, i) => i);
+  return { flow, possible: flow < FULL, reach: a, nearRobber: ids.filter(i => a[2 * i] && !a[2 * i + 1]), nearExits: ids.filter(i => !z[2 * i] && z[2 * i + 1]) };
+}
+const NEVER = 1e9;
+function hungarian(cost, steps) {
+  const rows = cost.length, cols = cost[0].length, u = Array(rows).fill(0), v = Array(cols + 1).fill(0), match = Array(cols + 1).fill(-1);
+  const save = o => steps && steps.push({ u: u.slice(), v: v.slice(), match: match.slice(), ...o });
+  save({ kind: 'start' });
+  for (let r = 0; r < rows; ++r) {
+    const gap = Array(cols + 1).fill(Infinity), came = Array(cols + 1).fill(cols), tree = Array(cols + 1).fill(false);
+    match[cols] = r;
+    let c = cols;
+    save({ kind: 'row', row: r, tree: tree.slice() });
+    while (match[c] !== -1) {
+      tree[c] = true;
+      const row = match[c]; let near = -1;
+      for (let k = 0; k < cols; ++k) if (!tree[k]) {
+        const red = cost[row][k] - u[row] - v[k];
+        if (red < gap[k]) { gap[k] = red; came[k] = c; }
+        if (near === -1 || gap[k] < gap[near]) near = k;
+      }
+      const change = gap[near];
+      for (let k = 0; k <= cols; ++k) if (tree[k]) { u[match[k]] += change; v[k] -= change; } else gap[k] -= change;
+      save({ kind: 'grow', row: r, from: row, tree: tree.slice(), near, change, taken: match[near] });
+      c = near;
+    }
+    const path = [];
+    while (c !== cols) { path.push([match[came[c]], c]); match[c] = match[came[c]]; c = came[c]; }
+    match[cols] = -1;
+    save({ kind: 'shift', row: r, path });
+  }
+  const out = Array(rows).fill(-1);
+  for (let k = 0; k < cols; ++k) if (match[k] !== -1) out[match[k]] = k;
+  return out;
+}
+function plan(city, robber, cops, limit) {
+  const log = { robber: [], cops: [], flow: [] };
+  const r = dijkstra(city.graph, [robber], log.robber), all = dijkstra(city.graph, cops, log.cops), each = cops.map(c => dijkstra(city.graph, [c]));
+  const safe = i => r.time[i] < all.time[i], can = city.points.map((_, i) => !safe(i)), cut = minCut(city.graph, robber, city.exits, can, log.flow), tries = [];
+  const attempt = places => { const cost = places.map(p => each.map(e => e.time[p] <= r.time[p] ? e.time[p] : NEVER)), who = hungarian(cost), ok = places.every((_, i) => cost[i][who[i]] !== NEVER); tries.push({ places, cost, who, ok }); return ok; };
+  const sealed = cut.possible && cut.flow <= limit && (attempt(cut.nearRobber) || attempt(cut.nearExits));
+  return { r, all, each, safe, can, cut, tries, sealed, log };
+}
+
+// A*, as in AStar.cpp. With useGuess = false it is Dijkstra that stops at the goal.
+function astar(graph, points, starts, goal, useGuess, steps) {
+  let ratio = 0, first = true;
+  graph.forEach((roads, a) => roads.forEach(r => { const len = Math.sqrt(dist2(points[a], points[r.to])); if (len > 0) { const q = r.t / len; if (first || q < ratio) ratio = q; first = false; } }));
+  const guess = i => useGuess ? Math.sqrt(dist2(points[i], points[goal])) * ratio : 0;
+  const time = graph.map(() => Infinity), prev = graph.map(() => -1), done = graph.map(() => false);
+  const heap = new Heap((p, q) => p.f !== q.f ? p.f < q.f : p.t !== q.t ? p.t > q.t : p.at < q.at);
+  for (const s of starts) if (0 < time[s]) { time[s] = 0; heap.push({ f: guess(s), t: 0, at: s }); }
+  let expanded = 0;
+  while (heap.items.length) {
+    const v = heap.pop();
+    if (v.t > time[v.at]) continue;
+    ++expanded; done[v.at] = true;
+    if (steps) steps.push({ at: v.at, time: time.slice(), done: done.slice(), guess: guess(v.at), expanded });
+    if (v.at === goal) break;
+    for (const r of graph[v.at]) {
+      const t = v.t + r.t;
+      if (t < time[r.to]) { time[r.to] = t; prev[r.to] = v.at; heap.push({ f: t + guess(r.to), t, at: r.to }); }
+    }
+  }
+  const route = []; for (let a = goal; a !== -1; a = prev[a]) route.unshift(a);
+  return { time: time[goal], route, expanded, ratio };
+}
+// --------------------------------------------------------------- drawing
+const $ = id => document.getElementById(id);
+const C = { pink: '#ff5c94', blue: '#55a9ff', green: '#3ddc84', yellow: '#ffcf33', red: '#ff5a4a', road: '#56625c', faint: '#37423d', white: '#eef3f0', grey: '#8c9a93' };
+const Y = y => MAP - y; // north is up
+const line = (a, b, c, w = 46, more = '') => `<line x1="${a.x}" y1="${Y(a.y)}" x2="${b.x}" y2="${Y(b.y)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${more}/>`;
+const dot = (p, c, r = 78, more = '') => `<circle cx="${p.x}" cy="${Y(p.y)}" r="${r}" fill="${c}" ${more}/>`;
+const ring = (p, c, r, w = 26, more = '') => dot(p, 'none', r, `stroke="${c}" stroke-width="${w}" ${more}`);
+const text = (p, t, c = C.white, dy = -125, size = 135) => `<text x="${p.x}" y="${Y(p.y) + dy}" fill="${c}" font-size="${size}" font-weight="700" text-anchor="middle" stroke="#1b2320" stroke-width="34" paint-order="stroke">${t}</text>`;
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const svg = (body, label) => `<svg class="city" viewBox="-250 -260 4600 4620" role="img" aria-label="${label}" font-family="Overpass,Segoe UI,sans-serif">${body}</svg>`;
+const many = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+const city = makeCity({ seed: 1408, size: 34, exits: 5, cops: 5 });
+const P = city.points, police = plan(city, city.bank, city.cops, 5);
+const letters = 'ABCDEFGH';
+const roads = (c = C.road, w = 46) => city.roads.map(e => line(P[e.a], P[e.b], c, w)).join('');
+const exitMarks = () => city.exits.map(e => ring(P[e], C.yellow, 135) + text(P[e], 'EXIT', C.yellow, P[e].y > 3700 ? 300 : -175)).join('');
+const actors = () => dot(P[0], C.white, 100) + dot(P[0], C.pink, 72) + text(P[0], 'YOU', C.pink, 270)
+  + city.cops.map((c, i) => dot(P[c], C.white, 100) + dot(P[c], '#1769c4', 72) + text(P[c], 'cop ' + (i + 1), '#9fd0ff', 255)).join('');
+const dots = f => P.map((p, i) => dot(p, f(i))).join('');
+// Junction numbers, for the demos whose text names junctions.
+const nums = (n = P.length) => P.slice(0, n).map((p, i) => `<text x="${p.x}" y="${Y(p.y) + 38}" fill="#101613" font-size="108" font-weight="800" text-anchor="middle">${i}</text>`).join('');
+const owner = i => police.safe(i) ? C.pink : C.blue;
+// Each road in the colour of whoever is first, split where you would meet.
+const areas = () => city.roads.map(e => {
+  const a = P[e.a], b = P[e.b], sa = police.safe(e.a), sb = police.safe(e.b);
+  if (sa === sb) return line(a, b, owner(e.a));
+  const ta = (sa ? police.r : police.all).time[e.a], tb = (sb ? police.r : police.all).time[e.b];
+  const m = lerp(a, b, Math.min(1, Math.max(0, (tb + e.t - ta) / 2 / e.t)));
+  return line(a, m, owner(e.a)) + line(m, b, owner(e.b));
+}).join('');
+const arrows = (a, b, c) => { const m = lerp(a, b, .56), k = Math.atan2(Y(b.y) - Y(a.y), b.x - a.x) * 180 / Math.PI; return line(a, b, c, 62) + `<path d="M-55 -70 55 0 -55 70Z" fill="#0d3a22" transform="translate(${m.x} ${Y(m.y)}) rotate(${k})"/>`; };
+const route = (ids, c, w, more) => ids.slice(1).map((v, i) => line(P[ids[i]], P[v], c, w, more)).join('');
+const block = (p, name) => dot(p, C.red, 130, 'fill-opacity=".85"') + ring(p, C.white, 130, 22) + (name ? `<text x="${p.x}" y="${Y(p.y) + 52}" fill="#fff" font-size="150" font-weight="800" text-anchor="middle">${name}</text>` : '');
+function reachable(blocked) {
+  const seen = new Set([0]), q = [0];
+  for (const v of q) for (const r of city.graph[v]) if (!seen.has(r.to) && !blocked.includes(r.to)) { seen.add(r.to); q.push(r.to); }
+  return seen;
+}
+const cutPicture = cut => { const in_ = reachable(cut); return city.roads.map(e => line(P[e.a], P[e.b], in_.has(e.a) || in_.has(e.b) ? C.pink : C.faint)).join('') + dots(i => in_.has(i) ? C.pink : C.faint) + cut.map((b, i) => block(P[b], letters[i])).join('') + exitMarks() + dot(P[0], C.white, 100) + dot(P[0], C.pink, 72) + text(P[0], 'YOU', C.pink, 270); };
+
+// --------------------------------------------------------------- stepping
+function demo(id, frames, start = 0) {
+  const box = $(id); let now = start, timer = 0;
+  box.innerHTML = `<div class="pic"></div><div class="more"></div><p class="cap" aria-live="polite"></p><div class="ctl"><button class="back">Back</button><button class="go next">Next</button><button class="play">Play</button><input type="range" id="${id}-at" min="0" max="${frames.length - 1}" aria-label="Step"><output></output></div>`;
+  const q = s => box.querySelector(s), [pic, more, cap, back, next, play, at, out] = ['.pic', '.more', '.cap', '.back', '.next', '.play', 'input', 'output'].map(q);
+  const show = i => {
+    now = Math.max(0, Math.min(frames.length - 1, i));
+    const f = frames[now]();
+    pic.innerHTML = f.pic; more.innerHTML = f.more || ''; more.hidden = !f.more; cap.innerHTML = f.cap;
+    at.value = now; out.textContent = `${now + 1} of ${frames.length}`; back.disabled = now === 0; next.disabled = now === frames.length - 1;
+  };
+  const stop = () => { clearInterval(timer); timer = 0; play.textContent = 'Play'; };
+  back.onclick = () => { stop(); show(now - 1); };
+  next.onclick = () => { stop(); show(now + 1); };
+  at.oninput = () => { stop(); show(+at.value); };
+  play.onclick = () => {
+    if (timer) return stop();
+    if (now === frames.length - 1) show(0);
+    play.textContent = 'Pause';
+    timer = setInterval(() => { show(now + 1); if (now === frames.length - 1) stop(); }, frames.length > 20 ? 700 : 2600);
+  };
+  show(start);
+}
+
+// --------------------------------------------------------------- one whole turn
+const flowEnd = police.log.flow[police.log.flow.length - 1], last = police.tries[police.tries.length - 1];
+const copRoutes = () => city.cops.map((c, i) => { const k = last.who.indexOf(i); return route(police.each[i].route(k < 0 ? 0 : last.places[k]), k < 0 ? '#9fd0ff' : C.blue, k < 0 ? 34 : 70, k < 0 ? 'stroke-dasharray="10 90"' : ''); }).join('');
+demo('d-turn', [
+  () => ({ pic: svg(roads(C.pink) + dots(() => C.pink) + exitMarks() + actors(), 'Your times'), cap: '<b>Dijkstra from your car.</b> How soon can you be at each junction? You can reach everything, if nobody stops you.' }),
+  () => ({ pic: svg(areas() + dots(owner) + exitMarks() + actors(), 'Who is first'), cap: '<b>Dijkstra from all cops at once.</b> Blue junctions are reached by a cop first. Only those can be blocked.' }),
+  () => ({ pic: svg(roads(C.faint) + dots(owner) + flowEnd.before.map(f => arrows(P[f.from], P[f.to], C.green)).join('') + exitMarks() + actors(), 'Maximum flow'), cap: `<b>Maximum flow.</b> ${police.cut.flow} routes fit without sharing a blue junction. So the police need at least ${police.cut.flow} roadblocks.` }),
+  () => ({ pic: svg(cutPicture(police.cut.nearRobber), 'First cut'), cap: '<b>Minimum cut.</b> These 4 roadblocks stop every route, and pink is all you could still reach. But some cop would be late, so this cut fails.' }),
+  () => ({ pic: svg(cutPicture(police.cut.nearExits), 'Second cut'), cap: '<b>The other minimum cut.</b> This one is closer to the exits. Here the cops can be in time.' }),
+  () => ({ pic: svg(roads() + copRoutes() + last.places.map((b, i) => block(P[b], letters[i])).join('') + exitMarks() + actors(), 'The plan'), cap: '<b>Hungarian algorithm.</b> Each roadblock gets its own cop, with the least total driving. The city is sealed. The cop without a job chases you.' }),
+]);
+
+// --------------------------------------------------------------- making the city
+{
+  const box = $('d-seed');
+  box.innerHTML = `<div class="pic"></div><p class="cap"></p><div class="ctl"><label for="seed-no">City number</label><input class="num" id="seed-no" inputmode="numeric" value="7" maxlength="9"><button class="go" id="seed-next">Next city</button></div>`;
+  const draw = () => {
+    const n = +($('seed-no').value.replace(/\D/g, '') || 0), c = makeCity({ seed: n, size: 80, exits: 8, cops: 6 }), r = new Random(n);
+    box.querySelector('.pic').innerHTML = svg(c.roads.map(e => line(c.points[e.a], c.points[e.b], C.road, 40)).join('') + c.points.map(p => dot(p, C.grey, 44)).join('') + c.exits.map(e => ring(c.points[e], C.yellow, 100)).join('') + c.cops.map(e => dot(c.points[e], C.blue, 80)).join('') + dot(c.points[0], C.pink, 95), 'City number ' + n);
+    box.querySelector('.cap').innerHTML = `City ${n} has ${c.points.length} junctions. The first random numbers from 1 to 100 for this seed are ${Array.from({ length: 6 }, () => r.int(1, 100)).join(', ')}. Type the same number again and you get the same city.`;
+  };
+  $('seed-no').oninput = draw;
+  $('seed-next').onclick = () => { $('seed-no').value = +($('seed-no').value.replace(/\D/g, '') || 0) % 999999999 + 1; draw(); };
+  draw();
+}
+
+demo('d-poisson', city.log.poisson.map((s, k) => () => {
+  const on = new Set(s.active), sp = city.spacing; let body = `<circle cx="${R}" cy="${Y(R)}" r="${R}" fill="#232d29"/>`;
+  if (s.from >= 0) {
+    const p = P[s.from], seen = s.placed ? P[s.n - 1] : p, cx = Math.floor(seen.x / sp) - 1, cy = Math.floor(seen.y / sp) - 1;
+    for (let i = 0; i < 3; ++i) for (let j = 0; j < 3; ++j) body += `<rect x="${(cx + i) * sp}" y="${Y((cy + j + 1) * sp)}" width="${sp}" height="${sp}" fill="#ffcf33" fill-opacity=".09" stroke="#ffcf33" stroke-opacity=".45" stroke-width="8"/>`;
+    body += ring(p, C.grey, sp, 12, 'stroke-dasharray="50 40"') + ring(p, C.grey, 2 * sp, 12, 'stroke-dasharray="50 40"');
+    body += s.tried.map(t => `<path d="M${t.x - 34} ${Y(t.y) - 34}l68 68m0 -68l-68 68" stroke="${C.red}" stroke-width="16"/>`).join('');
+  }
+  body += P.slice(0, s.n).map((p, i) => dot(p, on.has(i) ? C.green : C.grey, 62)).join('');
+  if (s.from >= 0) body += ring(P[s.from], C.white, 100, 22);
+  if (s.placed) body += ring(P[s.n - 1], C.yellow, 115, 30);
+  return { pic: svg(body, 'Poisson disk sampling'), cap: s.from < 0 ? 'The first point is the bank, in the middle. Green means active: there may still be room around it.' : s.placed
+    ? `From the white-ringed point, ${s.tried.length ? many(s.tried.length, 'try').replace('trys', 'tries') + ' failed (red), then' : 'the first try worked:'} a new point fits (yellow ring). Only the 9 yellow cells around it are checked.`
+    : `All 30 tries around the white-ringed point failed, so it is no longer active. ${s.active.length ? many(s.active.length, 'active point') + ' left.' : `Nothing is active, so we are done: ${s.n} junctions.`}` };
+}), 12);
+
+{
+  const all = P.concat([{ x: -MAP, y: -MAP }, { x: 14000, y: -MAP }, { x: -MAP, y: 14000 }]);
+  const tris = (list, c, w, fill = 'none') => list.map(t => `<path d="M${t.map(v => all[v].x + ' ' + Y(all[v].y)).join('L')}Z" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join('');
+  const circle = t => { const [a, b, c] = t.map(v => all[v]), d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)), q = p => p.x * p.x + p.y * p.y;
+    const o = { x: (q(a) * (b.y - c.y) + q(b) * (c.y - a.y) + q(c) * (a.y - b.y)) / d, y: (q(a) * (c.x - b.x) + q(b) * (a.x - c.x) + q(c) * (b.x - a.x)) / d }; return ring(o, C.yellow, Math.sqrt(dist2(o, a)), 10, 'stroke-opacity=".7"'); };
+  const pts = n => P.slice(0, n).map(p => dot(p, C.white, 74)).join('') + nums(n);
+  const frames = city.log.delaunay.flatMap(s => [
+    () => ({ pic: svg(tris(s.before, C.road, 16) + tris(s.bad, C.red, 22, 'rgba(255,90,74,.25)') + s.bad.map(circle).join('') + pts(s.p) + dot(P[s.p], C.yellow, 95) + nums(s.p + 1), 'Triangles to remove'), cap: `Add junction ${s.p} (yellow). It lies inside the circles of ${many(s.bad.length, 'triangle')}, shown in red. They break the rule and must go.` }),
+    () => ({ pic: svg(tris(s.after, C.road, 16) + tris(s.after.filter(t => t[2] === s.p), C.green, 22, 'rgba(61,220,132,.18)') + s.rim.map(e => line(all[e[0]], all[e[1]], C.yellow, 30)).join('') + pts(s.p) + dot(P[s.p], C.yellow, 95) + nums(s.p + 1), 'New triangles'), cap: `The hole has ${many(s.rim.length, 'outline edge')} (yellow). Each one is joined to junction ${s.p}, which gives ${s.rim.length} new triangles.` }),
+  ]);
+  frames.push(() => ({ pic: svg(city.possible.map(e => line(P[e.a], P[e.b], C.green, 28)).join('') + pts(P.length), 'Finished triangulation'), cap: `The huge triangle and everything that touches it are removed. ${city.possible.length} possible roads are left, and none of them cross.` }));
+  demo('d-delaunay', frames, 24);
+}
+
+{
+  const hues = P.map((_, i) => `hsl(${(i * 137.5) % 360} 75% 68%)`);
+  const frames = city.log.kruskal.map((s, k) => () => {
+    const size = {}; s.group.forEach(g => size[g] = (size[g] || 0) + 1);
+    const groups = Object.keys(size).length, col = i => size[s.group[i]] > 1 ? hues[s.group[i]] : C.grey;
+    return { pic: svg(city.possible.map(e => line(P[e.a], P[e.b], C.faint, 14)).join('') + city.tree.slice(0, s.tree).map(e => line(P[e.a], P[e.b], col(e.a), 50)).join('') + line(P[s.e.a], P[s.e.b], s.kept ? C.white : C.red, 46, s.kept ? '' : 'stroke-dasharray="20 80"') + dots(col), 'Kruskal'),
+      cap: `Road ${k + 1} of ${city.possible.length}, length ${Math.round(Math.sqrt(s.e.d))}. ` + (s.kept ? `Its ends are in <b>different groups</b>, so we keep it (white) and the groups join. Groups left: ${groups}.` : `Its ends are already in the <b>same group</b>, so it would make a loop. Skip it (red).`) + (s.kept && groups === 1 ? ' Everything is connected now.' : '') };
+  });
+  frames.push(() => ({ pic: svg(city.tree.map(e => line(P[e.a], P[e.b], C.green, 50)).join('') + dots(() => C.green), 'Minimum spanning tree'), cap: `The minimum spanning tree: ${city.tree.length} roads connect all ${P.length} junctions. There is exactly one route between any two of them.` }));
+  demo('d-kruskal', frames, 22);
+}
+
+{
+  const isTree = e => city.tree.includes(e);
+  const frames = [() => ({ pic: svg(city.roads.map(e => line(P[e.a], P[e.b], isTree(e) ? C.road : C.yellow, 50)).join('') + dots(() => C.grey), 'Loops'), cap: `First the loops. ${city.roads.length - city.tree.length} of the ${city.possible.length - city.tree.length} skipped roads come back (yellow). Now there are choices to make.` })];
+  for (const s of city.log.hull) frames.push(() => {
+    const chain = s.chain, n = chain.length;
+    let body = roads(C.faint, 20) + dots(() => C.grey) + s.done.slice(1).map((v, i) => line(P[s.done[i]], P[v], C.green, 44)).join('');
+    if (s.done.length && chain.length) body += line(P[s.done[s.done.length - 1]], P[city.log.hull.find(h => h.half === 1).chain[0]], C.green, 44);
+    body += route(chain, s.end ? C.green : C.blue, 44);
+    if (!s.end) body += chain.map(v => dot(P[v], C.blue)).join('');
+    if (s.popped !== undefined) body += line(P[s.popped], P[s.next], C.red, 34, 'stroke-dasharray="20 80"') + dot(P[s.popped], C.red, 100);
+    body += nums(); if (!s.end) body += ring(P[s.next], C.yellow, 125, 28);
+    return { pic: svg(body, 'Convex hull'), cap: s.end ? `Both halves together are the convex hull: ${n - 1} junctions on the rim.` : s.popped !== undefined
+      ? `Going on to junction ${s.next} would not turn left at junction ${s.popped} (red), so ${s.popped} is a dent. <b>Pop</b> it from the stack.`
+      : `<b>Push</b> junction ${s.next} (yellow ring). The stack holds ${many(n, 'junction')}. We are on the ${s.half ? 'top' : 'bottom'} half.` };
+  });
+  city.exits.forEach((e, k) => frames.push(() => ({ pic: svg(roads(C.faint, 30) + route(city.outline.concat(city.outline[0]), C.green, 30) + city.outline.map(v => dot(P[v], C.green, 60)).join('') + city.exits.slice(0, k + 1).map((x, i) => ring(P[x], C.yellow, 135, i === k ? 50 : 26) + text(P[x], 'EXIT', C.yellow, P[x].y > 3700 ? 300 : -175)).join(''), 'Exits'), cap: k ? `Exit ${k + 1} is the rim junction farthest from all exits so far.` : 'Now the exits. The first one is a random junction on the rim.' })));
+  demo('d-hull', frames, 34);
+}
+
+// --------------------------------------------------------------- the police turn
+{
+  const pictures = (log, col, whose) => log.map((s, k) => () => {
+    const now = s.at, win = new Set((s.better || []).map(b => b.to));
+    const tree = P.map((_, i) => s.prev[i] < 0 ? '' : line(P[s.prev[i]], P[i], s.done[i] ? col : C.yellow, s.done[i] ? 54 : 40, s.done[i] ? '' : 'stroke-dasharray="30 70"')).join('');
+    let body = roads(C.faint) + tree + dots(i => s.done[i] ? col : s.time[i] < Infinity ? C.yellow : C.road);
+    body += nums(); if (now >= 0) body += ring(P[now], C.white, 125, 30);
+    body += P.map((p, i) => s.time[i] < Infinity ? text(p, s.time[i], s.done[i] ? C.white : C.yellow) : '').join('');
+    const heap = s.heap.length ? `<div class="chips">${s.heap.slice(0, 7).map(h => `<span>${h.t} (junction ${h.at})</span>`).join('')}${s.heap.length > 7 ? `<span>and ${s.heap.length - 7} more</span>` : ''}</div>` : 'The heap is empty.';
+    return { pic: svg(body, 'Dijkstra'), more: 'Heap, smallest first in yellow:<div style="margin-top:6px">' + heap + '</div>', cap: now < 0 ? (whose === 'you' ? 'Your junction has time 0 and is in the heap.' : 'Every cop’s junction has time 0, and all of them are in the heap.')
+      : s.old !== undefined ? `Pop junction ${now} with time ${s.old}. This is an <b>old entry</b>: we already found ${s.time[now]}. Skip it.`
+        : `Pop junction ${now}. Its time ${s.time[now]} is now <b>final</b>. ` + (s.better.length ? 'Faster ways found: ' + s.better.map(b => `junction ${b.to} in ${b.t}${b.was < Infinity ? ` instead of ${b.was}` : ''}`).join(', ') + '.' : 'No neighbour gets a faster time.') };
+  });
+  const a = pictures(police.log.robber, C.pink, 'you'), b = pictures(police.log.cops, C.blue, 'cops');
+  const both = () => ({ pic: svg(areas() + dots(owner) + exitMarks() + actors(), 'Who is first'), cap: `Both runs together. You are first at ${P.filter((_, i) => police.safe(i)).length} junctions (pink). A cop is first at the other ${P.filter((_, i) => !police.safe(i)).length} (blue), and every exit is blue.` });
+  demo('d-dijkstra', [...a, ...b, both], 10);
+}
+
+{
+  const L = police.log.flow;
+  const frames = L.flatMap((s, k) => {
+    const base = () => roads(C.faint), top = () => dots(owner) + nums() + exitMarks() + actors(), old = () => s.before.map(f => arrows(P[f.from], P[f.to], C.green)).join('');
+    if (!s.path) return [() => ({ pic: svg(base() + old() + top() + s.order.map(v => ring(P[v], C.yellow, 110, 22)).join(''), 'Last search'), cap: `Search ${k + 1} finds no route with room left. It only gets to the ringed junctions. So the <b>maximum flow is ${s.flow}</b>.` })];
+    const undo = s.path.filter(q => q.undo);
+    return [
+      () => ({ pic: svg(base() + old() + s.path.map(q => line(P[q.from], P[q.to], q.undo ? C.red : C.yellow, 84)).join('') + top(), 'A new route'), cap: `Search ${k + 1} finds a route with ${many(s.path.length, 'road')} (yellow). ` + (undo.length ? `The red part goes <b>backwards</b> along an older route, from junction ${undo[0].from} to ${undo[0].to}. That uses the twin pipe.` : 'Every blue junction on it still has room.') }),
+      () => ({ pic: svg(base() + s.after.map(f => arrows(P[f.from], P[f.to], C.green)).join('') + top(), 'Flow so far'), cap: (undo.length ? 'The red road is no longer used. The older route now leaves another way, and both fit. ' : 'Fill the route. Its blue junctions are now full. ') + `Flow so far: <b>${s.flow}</b>.` }),
+    ];
+  });
+  demo('d-flow', frames, 6);
+}
+
+demo('d-cut', [
+  () => ({ pic: svg(roads(C.faint) + dots(owner) + flowEnd.before.map(f => arrows(P[f.from], P[f.to], C.green)).join('') + exitMarks() + actors(), 'Full flow'), cap: 'The maximum flow from the step before. Four routes fit, so fewer than 4 roadblocks can never be enough.' }),
+  () => ({ pic: svg(cutPicture(police.cut.nearRobber), 'Cut near you'), cap: 'Marking from <b>your</b> side gives this cut. Its 4 roadblocks stop every route. You could only reach the pink part.' }),
+  () => ({ pic: svg(cutPicture(police.cut.nearExits), 'Cut near the exits'), cap: 'Marking from the <b>exits</b> gives this one. It also needs 4, but leaves you more of the city, and the cops more time.' }),
+], 1);
+
+{
+  const COP = k => 'cop ' + (k + 1);
+  let cost = [[10, 2, 3, 11], [2, 4, 7, 12], [1, 4, 10, 9]];
+  const build = () => {
+    const log = [], who = hungarian(cost, log), total = who.reduce((s, k, r) => s + cost[r][k], 0);
+    const used = new Set(), greedy = []; let sum = 0;
+    cost.forEach(row => { let b = -1; row.forEach((c, k) => { if (!used.has(k) && (b < 0 || c < row[b])) b = k; }); used.add(b); greedy.push(b); sum += row[b]; });
+    const table = (s, hit, prices = true, rowsIn = 3, treeRows = []) => `<div class="pad"><table class="cost"><tr><th></th>${[0, 1, 2, 3].map(k => `<th>${COP(k)}${prices ? `<br><small>price ${String(s.v[k]).replace('-', '−').replace(/^−0$/, '0')}</small>` : ''}</th>`).join('')}</tr>${cost.map((row, r) => `<tr><th>${letters[r]}${prices ? `<br><small>price ${s.u[r]}</small>` : ''}</th>${row.map((c, k) => { const left = c - (prices ? s.u[r] + s.v[k] : 0); return `<td class="${hit(r, k) ? 'hit' : ''}${prices && left === 0 && r < rowsIn ? ' free' : ''}"${r >= rowsIn ? ' style="opacity:.35"' : ''}><span class="v">${c}</span>${prices ? `<small>${left === 0 ? 'free' : 'left ' + left}</small>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+    const frames = [() => ({ pic: table(log[0], (r, k) => greedy[r] === k, false), cap: `<b>First the simple way:</b> A takes its nearest cop, then B, then C, each from the cops still free. The total is <b>${sum}</b>. Can we do better?` })];
+    for (const s of log) {
+      const hit = (r, k) => s.match[k] === r, inn = (s.row ?? -1) + 1;
+      if (s.kind === 'start') continue;
+      if (s.kind === 'row') frames.push(() => ({ pic: table(s, hit, true, inn), cap: `Add roadblock <b>${letters[s.row]}</b>. It needs a cop. “Left” is the cost minus both prices.` }));
+      if (s.kind === 'grow') frames.push(() => ({ pic: table(s, hit, true, inn), cap: (s.change ? `No new pair is free, so change the prices by <b>${s.change}</b>. Now ${COP(s.near)} is free for a roadblock we are looking from. ` : `${COP(s.near)[0].toUpperCase() + COP(s.near).slice(1)} is free without changing any price. `) + (s.taken < 0 ? 'This cop has <b>no job</b>, so we have found a path.' : `But this cop already works for <b>${letters[s.taken]}</b>. So look from ${letters[s.taken]} too.`) }));
+      if (s.kind === 'shift') frames.push(() => ({ pic: table(s, hit, true, inn), cap: (s.path.length > 1 ? 'Move the matches along the path: ' : 'Match them: ') + s.path.map(([r, k]) => `${letters[r]} takes ${COP(k)}`).join(', ') + `. Total for ${many(inn, 'roadblock')}: <b>${cost.slice(0, inn).reduce((t, row, r) => t + row[s.match.indexOf(r)], 0)}</b>.` }));
+    }
+    const end = log[log.length - 1], prices = end.u.concat(end.v.slice(0, 4)), shown = prices.filter(x => x).map((x, i) => (x < 0 ? ' − ' : i ? ' + ' : '') + Math.abs(x)).join('');
+    frames.push(() => ({ pic: table(end, (r, k) => who[r] === k), cap: `Every match uses a free pair, so the total <b>${total}</b> is the best possible. Check: the sum of all prices is ${shown} = ${total}. ` + (sum > total ? `The simple way cost ${sum}.` : 'This time the simple way was just as good.') }));
+    demo('d-hungarian', frames, 0);
+    const b = document.createElement('button'); b.textContent = 'New numbers'; b.id = 'new-costs';
+    b.onclick = () => { cost = cost.map(row => row.map(() => 1 + Math.floor(Math.random() * 12))); build(); $('new-costs').focus(); };
+    $('d-hungarian').querySelector('.ctl').append(b);
+  };
+  build();
+}
+
+$('d-real').innerHTML = police.tries.map((t, n) => `<p class="cap" style="min-height:0"><b>${n ? 'The cut near the exits: sealed' : 'The cut near you: fails'}</b></p><div class="pad scroll" style="padding-top:6px"><table class="cost"><tr><th></th>${city.cops.map((_, i) => `<th>cop ${i + 1}</th>`).join('')}</tr>${t.cost.map((row, r) => `<tr><th>${letters[r]}</th>${row.map((c, k) => `<td class="${t.who[r] === k ? (c === NEVER ? 'bad' : 'hit') : ''}">${c === NEVER ? (t.who[r] === k ? '<span class="v" style="font-size:15px">late</span>' : 'late') : `<span class="v" style="font-size:16px">${c}</span>`}</td>`).join('')}</tr>`).join('')}</table></div>`).join('') + '<p class="cap" style="min-height:0;padding-bottom:18px">Blue is the cop who was chosen. Red means that only a late cop was left.</p>';
+
+// --------------------------------------------------------------- data structures
+const panel = (id, buttons) => {
+  const box = $(id);
+  box.innerHTML = `<div class="pic"></div><p class="cap" aria-live="polite"></p><div class="ctl">${buttons.map(([name], i) => `<button id="${id}-${i}"${i ? '' : ' class="go"'}>${name}</button>`).join('')}</div>`;
+  buttons.forEach(([, act], i) => $(`${id}-${i}`).onclick = act);
+  return (pic, cap) => { box.querySelector('.pic').innerHTML = pic; box.querySelector('.cap').innerHTML = cap; };
+};
+const cells = (list, cls) => `<div class="pad"><div class="cells">${list.map((v, i) => `<span class="${cls(v, i)}">${v ?? ''}</span>`).join('')}</div></div>`;
+const rand = () => 1 + Math.floor(Math.random() * 99);
+
+{
+  let items, room, moved;
+  const draw = cap => show(cells([...items, ...Array(room - items.length).fill(null)], (v, i) => v === null ? 'e' : i === items.length - 1 ? 'y' : ''), cap);
+  const reset = () => { items = [4, 8, 15, 16, 23, 42]; room = 8; moved = 0; draw('The block has 8 places and 6 are used. Add more items and watch what happens when it is full.'); };
+  const show = panel('d-array', [['Add', () => {
+    if (items.length === 32) return reset();
+    let grew = ''; if (items.length === room) { room *= 2; moved += items.length; grew = `It was full, so all ${items.length} items moved to a block of ${room} places. `; }
+    items.push(rand()); draw(`${grew}${items.length} items, ${room} places. Items moved so far: ${moved}.`);
+  }], ['Take the last', () => { if (items.length) { const v = items.pop(); draw(`Took ${v} from the end. Nothing else moved. This is how a stack works.`); } }], ['Start again', () => reset()]]);
+  reset();
+}
+{
+  let slots, front, count;
+  const draw = cap => show(cells(slots, (v, i) => v === null ? 'e' : i === front ? 'y' : ''), cap + ` Front: place ${front}. Items: ${count}.`);
+  const show = panel('d-queue', [['Push', () => {
+    if (count === 8) return draw('The ring is full. The real queue would now double its size.');
+    const at = (front + count) % 8, v = rand(); slots[at] = v; ++count; draw(`Pushed ${v} into place ${at}${at < front ? ', which had become free again' : ''}.`);
+  }], ['Pop', () => { if (!count) return draw('The queue is empty.'); const v = slots[front]; slots[front] = null; front = (front + 1) % 8; --count; draw(`Popped ${v}, the oldest item. Nothing else moved.`); }]]);
+  slots = [null, null, null, null, 31, 12, 57, null]; front = 4; count = 3; draw('Yellow is the front. Push twice to see the back go round to the start.');
+}
+{
+  const heap = new Heap((a, b) => a < b);
+  const draw = (cap, mark) => {
+    const a = heap.items, at = i => { const d = Math.floor(Math.log2(i + 1)), n = 2 ** d; return [(i + 1 - n + .5) * 600 / n, 34 + d * 62]; };
+    show(`<svg viewBox="0 0 600 ${a.length > 7 ? 254 : 192}" role="img" aria-label="The heap as a tree" font-family="Overpass,Segoe UI,sans-serif" font-size="20" font-weight="700" text-anchor="middle">${a.map((_, i) => { if (!i) return ''; const [x, y] = at(i), [p, q] = at((i - 1) >> 1); return `<path d="M${x} ${y}L${p} ${q}" stroke="${C.road}" stroke-width="4"/>`; }).join('')}${a.map((v, i) => { const [x, y] = at(i); return `<circle cx="${x}" cy="${y}" r="21" fill="${i ? v === mark ? '#1769c4' : '#3c4a44' : C.yellow}"/><text x="${x}" y="${y + 7}" fill="${i ? '#fff' : '#1c1a08'}">${v}</text>`; }).join('')}</svg>` + cells(a, (v, i) => i === 0 ? 'y' : v === mark ? 'b' : ''), cap);
+  };
+  const show = panel('d-heap', [['Push', () => {
+    if (heap.items.length === 15) return draw('15 items are enough for this picture. Pop some first.');
+    let v; do v = rand(); while (heap.items.includes(v));
+    heap.push(v); const i = heap.items.indexOf(v); draw(`Pushed ${v}. It moved up to place ${i}${i ? `, below ${heap.items[(i - 1) >> 1]}, which is smaller` : ': it is the smallest'}.`, v);
+  }], ['Pop the smallest', () => { if (!heap.items.length) return draw('The heap is empty.'); const v = heap.pop(); draw(`Popped ${v}. The last item went to the top and moved down to its place.` + (heap.items.length ? ` The smallest is now ${heap.items[0]}.` : '')); }]]);
+  [42, 17, 63, 8, 29, 55, 71, 12, 90].forEach(v => heap.push(v));
+  draw('The same heap as a tree and as an array. The children of place i are at 2i + 1 and 2i + 2.');
+}
+{
+  let buckets, count;
+  const bucket = k => Number(mix(BigInt(k)) % BigInt(buckets.length));
+  const draw = (cap, mark) => show(`<div class="rows"${buckets.length > 8 ? ' style="grid-template-columns:1fr 1fr"' : ''}>${buckets.map((b, i) => `<div><em>${i}</em>${b.map(k => `<span class="${k === mark ? 'y' : ''}">${k}</span>`).join('')}</div>`).join('')}</div>`, cap);
+  const add = k => {
+    let grew = '';
+    if (count === buckets.length) { const all = buckets.flat(); buckets = Array.from({ length: buckets.length * 2 }, () => []); all.forEach(x => buckets[bucket(x)].unshift(x)); grew = `There were as many keys as buckets, so the buckets doubled to ${buckets.length}. `; }
+    buckets[bucket(k)].unshift(k); ++count; return grew;
+  };
+  const reset = () => { buckets = Array.from({ length: 8 }, () => []); count = 0; [7, 23, 38, 41, 66, 90].forEach(add); draw('8 buckets and 6 keys. Add more keys. After the 8th, the table grows.'); };
+  const show = panel('d-hash', [['Add a key', () => {
+    if (count === 16) return reset();
+    let k; do k = rand(); while (buckets.flat().includes(k));
+    const grew = add(k), b = bucket(k); draw(`${grew}The hash of ${k} leads to bucket ${b}. ${buckets[b].length > 1 ? `It already had ${many(buckets[b].length - 1, 'key')}, so the chain grows.` : 'It was empty.'}`, k);
+  }], ['Start again', () => reset()]]);
+  reset();
+}
+{
+  const a = [38, 27, 43, 3, 9, 82, 10, 19], frames = [], snap = (b, e, cap) => { const c = a.slice(); frames.push(() => ({ pic: cells(c, (v, i) => i >= b && i < e ? 'y' : ''), cap })); };
+  snap(0, 0, 'Eight numbers. The list is split in half again and again, until every part has one number.');
+  const sort = (b, e) => {
+    if (e - b < 2) return; const m = b + ((e - b) >> 1); sort(b, m); sort(m, e);
+    const l = a.slice(b, m), r = a.slice(m, e), out = []; while (l.length || r.length) out.push(!l.length || (r.length && r[0] < l[0]) ? r.shift() : l.shift());
+    const was = `${a.slice(b, m).join(', ')} and ${a.slice(m, e).join(', ')}`; out.forEach((v, i) => a[b + i] = v);
+    snap(b, e, `Merge <b>${was}</b> by always taking the smaller front number: ${out.join(', ')}.` + (e - b === 8 ? ' Done.' : ''));
+  };
+  sort(0, 8); demo('d-merge', frames, 0);
+}
+
+// --------------------------------------------------------------- results
+$('bars').innerHTML = [[2, 0, 3], [4, 0, 20], [6, 0, 62], [8, 2, 76], [10, 5, 79]].map(([n, chase, cut]) => `<b>${n} cops</b><div><i style="width:${cut * .72}%;background:light-dark(#1769c4,#55a9ff)"></i>${cut}% minimum cut</div><div><i style="width:${chase * .72}%;background:light-dark(#8c9a93,#6c7a73)"></i>${chase}% chase</div><hr>`).join('');
+document.querySelectorAll('.stack').forEach(t => [...t.tBodies[0].rows].forEach(r => [...r.cells].forEach((c, i) => c.dataset.l = t.tHead.rows[0].cells[i].textContent)));
+
+// --------------------------------------------------------------- A*
+{
+  const goal = 25, runs = [true, false].map(g => { const steps = []; const r = astar(city.graph, P, [0], goal, g, steps); return { steps, r }; });
+  const picture = (s, guessOn) => {
+    let body = roads(C.faint) + dots(i => s.done[i] ? (guessOn ? C.yellow : C.blue) : s.time[i] < Infinity ? '#6c7a73' : C.road) + nums();
+    if (s.at >= 0) body += ring(P[s.at], C.white, 125, 30);
+    return body + ring(P[goal], C.yellow, 150, 34) + text(P[goal], 'GOAL', C.yellow, -190) + dot(P[0], C.white, 100) + dot(P[0], C.pink, 72) + text(P[0], 'START', C.pink, 270);
+  };
+  const frames = runs[0].steps.map((s, k) => () => ({ pic: svg(picture(s, true), 'A*'), cap: `<b>A*</b> takes out junction ${s.at}: time so far ${s.time[s.at]}, guess ${Math.round(s.guess)} more. Junctions looked at: <b>${s.expanded}</b>.` + (s.at === goal ? ' It is the goal, so A* stops.' : '') }));
+  const last = runs[1].steps[runs[1].steps.length - 1];
+  frames.push(() => ({ pic: svg(picture(last, false), 'Dijkstra'), cap: `<b>Dijkstra</b>, for the same goal, has no guess. It spreads in every direction and looks at <b>${runs[1].r.expanded}</b> junctions before the goal comes out. A* looked at ${runs[0].r.expanded}. Both find the same time, ${runs[0].r.time}.` }));
+  frames.push(() => ({ pic: svg(roads(C.faint) + route(runs[0].r.route, C.yellow, 70) + dots(() => C.road) + nums() + ring(P[goal], C.yellow, 150, 34) + dot(P[0], C.pink, 90), 'Route'), cap: `The route: junctions ${runs[0].r.route.join(', ')}.` }));
+  demo('d-astar', frames, 0);
+}
+
+// --------------------------------------------------------------- minimax
+{
+  // An example tree: three roads for the robber, three plans for the police.
+  const plans = ['keep', 'cut', 'chase'], tree = [[3, 12, 8], [2, 4, 6], [14, 5, 2]];
+  const events = [], seen = {};
+  let alpha = -Infinity, best = -Infinity, choice = -1;
+  for (let m = 0; m < 3; ++m) {
+    let beta = Infinity, low = Infinity;
+    for (let p = 0; p < 3; ++p) {
+      const v = tree[m][p]; seen[m + '-' + p] = true; low = Math.min(low, v); beta = Math.min(beta, v);
+      events.push({ m, p, v, alpha, beta, low, cut: alpha >= beta && p < 2 });
+      if (alpha >= beta) { for (let q = p + 1; q < 3; ++q) seen[m + '-' + q + 'x'] = events.length; break; }
+    }
+    events.push({ m, done: true, low, alpha: Math.max(alpha, low), was: alpha });
+    if (low > best) { best = low; choice = m; }
+    alpha = Math.max(alpha, low);
+  }
+  const W = 600, H = 352, rx = m => 100 + m * 200, px = (m, p) => rx(m) + (p - 1) * 60;
+  const draw = upto => {
+    const shown = events.slice(0, upto + 1), visited = new Set(shown.filter(e => !e.done).map(e => e.m + '-' + e.p)), skipped = new Set(), lows = {};
+    shown.forEach(e => { if (e.cut) for (let q = e.p + 1; q < 3; ++q) skipped.add(e.m + '-' + q); if (e.done) lows[e.m] = e.low; });
+    const end = upto === events.length - 1;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Game tree" font-family="Overpass,Segoe UI,sans-serif" font-weight="700" text-anchor="middle">`;
+    s += `<text x="300" y="346" fill="#a3b0a9" font-size="13">Pink: the robber picks the largest.   Blue: the police pick the smallest.</text>`;
+    for (let m = 0; m < 3; ++m) {
+      s += `<path d="M300 58L${rx(m)} 170" stroke="${end && m === choice ? C.yellow : C.road}" stroke-width="${end && m === choice ? 5 : 3}"/>`;
+      for (let p = 0; p < 3; ++p) {
+        const k = m + '-' + p, off = skipped.has(k);
+        s += `<path d="M${rx(m)} 190L${px(m, p)} 262" stroke="${off ? '#3a4440' : C.road}" stroke-width="3" ${off ? 'stroke-dasharray="6 6"' : ''}/>`;
+        s += `<rect x="${px(m, p) - 24}" y="262" width="48" height="36" rx="8" fill="${off ? 'none' : visited.has(k) ? '#2b3732' : 'none'}" stroke="${off ? '#3a4440' : '#56625c'}" stroke-width="2"/>`;
+        s += `<text x="${px(m, p)}" y="287" font-size="18" fill="${off ? '#56625c' : visited.has(k) ? '#eef3f0' : '#56625c'}">${off ? '–' : visited.has(k) ? tree[m][p] : '?'}</text>`;
+        s += `<text x="${px(m, p)}" y="318" font-size="11" fill="#8c9a93">${plans[p]}</text>`;
+      }
+      s += `<circle cx="${rx(m)}" cy="180" r="22" fill="#1769c4"/><text x="${rx(m)}" y="186" font-size="16" fill="#fff">${lows[m] !== undefined ? (skipped.has(m + '-2') ? '≤' + lows[m] : lows[m]) : ''}</text>`;
+      s += `<text x="${rx(m) + (m === 1 ? 34 : m ? 40 : -40)}" y="${m === 1 ? 150 : 140}" font-size="13" fill="#a3b0a9">road ${'ABC'[m]}</text>`;
+    }
+    s += `<circle cx="300" cy="50" r="24" fill="${C.pink}"/><text x="300" y="56" font-size="16" fill="#fff">${end ? best : ''}</text></svg>`;
+    return `<div class="pad">${s}</div>`;
+  };
+  const caption = e => e.done
+    ? (e.m === 2 ? `Road C is worth ${e.low}. The best road is <b>${'ABC'[choice]}</b>, worth ${best}. Plain minimax would look at 9 positions at the bottom. Alpha-beta looked at ${events.filter(x => !x.done).length}.`
+      : `Road ${'ABC'[e.m]} is worth ${e.low}${e.m === 1 ? ' at most' : ''}. ` + (e.alpha > e.was ? `The robber is now sure of at least ${e.alpha}: <b>alpha = ${e.alpha}</b>.` : `That is no better than ${e.was}.`))
+    : `On road ${'ABC'[e.m]}, the police try “${plans[e.p]}”: the robber’s lead would be ${e.v}. The police can hold it to ${e.beta}: <b>beta = ${e.beta}</b>.` + (e.cut ? ` That is already no better than alpha = ${e.alpha}, so the robber would never choose this road. <b>Skip the other replies.</b>` : '');
+  demo('d-minimax', events.map((e, i) => () => ({ pic: draw(i), cap: caption(e) })), 0);
+}
+}
+</script>
+</body>
+</html>
